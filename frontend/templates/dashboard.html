@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Shoe Brand Analytics</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-shoe-prints me-2"></i>
+            <span>ShoeBrand</span> Analytics
+        </a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-home me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/dashboard">
+                        <i class="fas fa-chart-bar me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/data">
+                        <i class="fas fa-table me-1"></i>Data
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/sql">
+                        <i class="fas fa-database me-1"></i>SQL
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/predict">
+                        <i class="fas fa-brain me-1"></i>Predict
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ========== PAGE HEADER ========== -->
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-chart-bar me-3"></i>EDA Dashboard</h1>
+        <p>Complete Exploratory Data Analysis of Shoe Brand Data</p>
+    </div>
+</div>
+
+<!-- ========== MAIN CONTENT ========== -->
+<div class="main-content">
+    <div class="container">
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="text-center py-5">
+            <div class="spinner-border text-primary" 
+                 style="width:3rem;height:3rem;" role="status">
+            </div>
+            <p class="mt-3 text-muted">Loading dashboard data...</p>
+        </div>
+
+        <!-- Dashboard Content (hidden until loaded) -->
+        <div id="dashboardContent" style="display:none;">
+
+            <!-- ===== STATS CARDS ===== -->
+            <div class="row g-4 mb-5">
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon blue">
+                            <i class="fas fa-shoe-prints"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3 id="totalShoes">—</h3>
+                            <p>Total Shoes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon green">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3 id="avgPrice">—</h3>
+                            <p>Avg Price</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon yellow">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3 id="avgRating">—</h3>
+                            <p>Avg Rating</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-icon purple">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3 id="topBrand">—</h3>
+                            <p>Top Brand</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ROW 1: Brand + Category Charts ===== -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5>
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Brand wise Shoe Count & Avg Price
+                            </h5>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="brandChart" height="100"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5>
+                                <i class="fas fa-chart-pie me-2"></i>
+                                Category Split
+                            </h5>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="categoryChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ROW 2: Price + Rating Charts ===== -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5>
+                                <i class="fas fa-chart-line me-2"></i>
+                                Price Distribution
+                            </h5>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="priceChart" height="120"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5>
+                                <i class="fas fa-star me-2"></i>
+                                Star Rating Distribution
+                            </h5>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="ratingChart" height="120"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== ROW 3: Avg Price by Brand ===== -->
+            <div class="row g-4 mb-4">
+                <div class="col-12">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5>
+                                <i class="fas fa-dollar-sign me-2"></i>
+                                Average Price by Brand
+                            </h5>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="avgPriceChart" height="80"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== OBSERVATIONS ===== -->
+            <div class="row g-4 mb-4">
+                <div class="col-12">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h5>
+                                <i class="fas fa-lightbulb me-2"></i>
+                                Key Observations
+                            </h5>
+                        </div>
+                        <div class="chart-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div class="observation-card obs-blue">
+                                        <i class="fas fa-chart-line"></i>
+                                        <h6>Price Insight</h6>
+                                        <p>Nike & Adidas have highest 
+                                           average prices. Woodland & 
+                                           Skechers are most affordable.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="observation-card obs-green">
+                                        <i class="fas fa-star"></i>
+                                        <h6>Rating Insight</h6>
+                                        <p>Most shoes rated between 
+                                           3.5-5.0. High comfort directly 
+                                           impacts star ratings.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="observation-card obs-purple">
+                                        <i class="fas fa-users"></i>
+                                        <h6>Category Insight</h6>
+                                        <p>Men's shoes dominate the 
+                                           dataset. Women's shoes have 
+                                           slightly lower avg price.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- End dashboardContent -->
+
+    </div>
+</div>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer py-4">
+    <div class="container text-center">
+        <p class="mb-0">
+            <i class="fas fa-shoe-prints me-2"></i>
+            Shoe Brand Analytics — Data Science Capstone Project
+        </p>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// ============================================
+// LOAD DASHBOARD DATA
+// ============================================
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/dashboard-data')
+        .then(res => res.json())
+        .then(data => {
+            // Hide spinner, show content
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('dashboardContent').style.display = 'block';
+
+            // Fill stats cards
+            document.getElementById('totalShoes').textContent =
+                data.stats.total_shoes;
+            document.getElementById('avgPrice').textContent =
+                '$' + data.stats.avg_price;
+            document.getElementById('avgRating').textContent =
+                data.stats.avg_rating + '⭐';
+            document.getElementById('topBrand').textContent =
+                data.stats.top_brand;
+
+            // Draw charts
+            drawBrandChart(data.brand_counts, data.avg_price_brand);
+            drawCategoryChart(data.category_counts);
+            drawPriceChart(data.price_data);
+            drawRatingChart(data.rating_dist);
+            drawAvgPriceChart(data.avg_price_brand);
+        })
+        .catch(err => {
+            document.getElementById('loadingSpinner').innerHTML =
+                '<p class="text-danger">❌ Error loading data: ' + err + '</p>';
+        });
+});
+
+// Brand Chart
+function drawBrandChart(brandCounts, avgPrice) {
+    const ctx = document.getElementById('brandChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(brandCounts),
+            datasets: [
+                {
+                    label: 'Shoe Count',
+                    data: Object.values(brandCounts),
+                    backgroundColor: 'rgba(99,102,241,0.8)',
+                    borderRadius: 6
+                },
+                {
+                    label: 'Avg Price ($)',
+                    data: Object.values(avgPrice),
+                    backgroundColor: 'rgba(16,185,129,0.8)',
+                    borderRadius: 6,
+                    yAxisID: 'y2'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: '#cbd5e1' } } },
+            scales: {
+                x: { ticks: { color: '#cbd5e1' }, grid: { color: '#334155' } },
+                y: { ticks: { color: '#cbd5e1' }, grid: { color: '#334155' } },
+                y2: {
+                    position: 'right',
+                    ticks: { color: '#cbd5e1' },
+                    grid: { drawOnChartArea: false }
+                }
+            }
+        }
+    });
+}
+
+// Category Doughnut Chart
+function drawCategoryChart(categoryData) {
+    const ctx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(categoryData),
+            datasets: [{
+                data: Object.values(categoryData),
+                backgroundColor: [
+                    'rgba(99,102,241,0.9)',
+                    'rgba(244,114,182,0.9)'
+                ],
+                borderWidth: 2,
+                borderColor: '#1e293b'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#cbd5e1' }
+                }
+            }
+        }
+    });
+}
+
+// Price Distribution Chart
+function drawPriceChart(priceData) {
+    // Price buckets banavo
+    const buckets = {};
+    const step = 20;
+    priceData.forEach(p => {
+        const bucket = Math.floor(p / step) * step;
+        const label  = `$${bucket}-${bucket + step}`;
+        buckets[label] = (buckets[label] || 0) + 1;
+    });
+
+    const sorted = Object.entries(buckets)
+        .sort((a, b) => parseInt(a[0]) - parseInt(b[0]));
+
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: sorted.map(x => x[0]),
+            datasets: [{
+                label: 'Number of Shoes',
+                data: sorted.map(x => x[1]),
+                backgroundColor: 'rgba(251,191,36,0.8)',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: '#cbd5e1' } } },
+            scales: {
+                x: { ticks: { color: '#cbd5e1', maxRotation: 45 },
+                     grid: { color: '#334155' } },
+                y: { ticks: { color: '#cbd5e1' },
+                     grid: { color: '#334155' } }
+            }
+        }
+    });
+}
+
+// Star Rating Chart
+function drawRatingChart(ratingData) {
+    const ctx = document.getElementById('ratingChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(ratingData).map(r => '⭐ ' + r),
+            datasets: [{
+                label: 'Count',
+                data: Object.values(ratingData),
+                backgroundColor: 'rgba(251,146,60,0.8)',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: '#cbd5e1' } } },
+            scales: {
+                x: { ticks: { color: '#cbd5e1' },
+                     grid: { color: '#334155' } },
+                y: { ticks: { color: '#cbd5e1' },
+                     grid: { color: '#334155' } }
+            }
+        }
+    });
+}
+
+// Avg Price by Brand Chart
+function drawAvgPriceChart(avgPriceData) {
+    const colors = [
+        'rgba(99,102,241,0.8)',
+        'rgba(16,185,129,0.8)',
+        'rgba(251,191,36,0.8)',
+        'rgba(244,114,182,0.8)',
+        'rgba(251,146,60,0.8)',
+        'rgba(52,211,153,0.8)'
+    ];
+
+    const ctx = document.getElementById('avgPriceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(avgPriceData),
+            datasets: [{
+                label: 'Average Price ($)',
+                data: Object.values(avgPriceData),
+                backgroundColor: colors,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y',
+            plugins: { legend: { labels: { color: '#cbd5e1' } } },
+            scales: {
+                x: { ticks: { color: '#cbd5e1' },
+                     grid: { color: '#334155' } },
+                y: { ticks: { color: '#cbd5e1' },
+                     grid: { color: '#334155' } }
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>
