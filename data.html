@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Explorer — Shoe Brand Analytics</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-shoe-prints me-2"></i>
+            <span>ShoeBrand</span> Analytics
+        </a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-home me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/dashboard">
+                        <i class="fas fa-chart-bar me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/data">
+                        <i class="fas fa-table me-1"></i>Data
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/sql">
+                        <i class="fas fa-database me-1"></i>SQL
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/predict">
+                        <i class="fas fa-brain me-1"></i>Predict
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ========== PAGE HEADER ========== -->
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-table me-3"></i>Data Explorer</h1>
+        <p>Search, Filter & Explore Complete Shoe Dataset</p>
+    </div>
+</div>
+
+<!-- ========== MAIN CONTENT ========== -->
+<div class="main-content">
+    <div class="container">
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="text-center py-5">
+            <div class="spinner-border text-primary"
+                 style="width:3rem;height:3rem;" role="status">
+            </div>
+            <p class="mt-3 text-muted">Loading data...</p>
+        </div>
+
+        <!-- Main Content -->
+        <div id="mainContent" style="display:none;">
+
+            <!-- ===== FILTER CARDS ===== -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="filter-card">
+                        <label class="filter-label">
+                            <i class="fas fa-tag me-2"></i>Filter by Brand
+                        </label>
+                        <select id="brandFilter" class="form-select custom-select">
+                            <option value="">All Brands</option>
+                            <option>Nike</option>
+                            <option>Adidas</option>
+                            <option>Puma</option>
+                            <option>Skechers</option>
+                            <option>Columbia</option>
+                            <option>Woodland</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="filter-card">
+                        <label class="filter-label">
+                            <i class="fas fa-venus-mars me-2"></i>
+                            Filter by Category
+                        </label>
+                        <select id="categoryFilter" class="form-select custom-select">
+                            <option value="">All Categories</option>
+                            <option>Men</option>
+                            <option>Women</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="filter-card">
+                        <label class="filter-label">
+                            <i class="fas fa-dollar-sign me-2"></i>
+                            Filter by Price Range
+                        </label>
+                        <select id="priceFilter" class="form-select custom-select">
+                            <option value="">All Prices</option>
+                            <option value="0-75">Under $75</option>
+                            <option value="75-125">$75 - $125</option>
+                            <option value="125-175">$125 - $175</option>
+                            <option value="175-999">Above $175</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== STATS ROW ===== -->
+            <div class="row g-3 mb-4" id="filterStats">
+                <div class="col-md-3">
+                    <div class="mini-stat-card">
+                        <span id="totalCount">0</span>
+                        <p>Total Records</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mini-stat-card">
+                        <span id="filteredAvgPrice">$0</span>
+                        <p>Avg Price</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mini-stat-card">
+                        <span id="filteredAvgRating">0⭐</span>
+                        <p>Avg Rating</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="mini-stat-card">
+                        <span id="filteredAvgComfort">0</span>
+                        <p>Avg Comfort</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== DATA TABLE ===== -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h5>
+                        <i class="fas fa-table me-2"></i>
+                        Complete Shoe Dataset
+                    </h5>
+                </div>
+                <div class="chart-body table-responsive">
+                    <table id="shoeTable"
+                           class="table table-dark table-hover w-100">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Shoe Name</th>
+                                <th>Brand</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Colors</th>
+                                <th>Star Rating</th>
+                                <th>Comfort</th>
+                                <th>Durability</th>
+                                <th>Style Code</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+        <!-- End mainContent -->
+
+    </div>
+</div>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer py-4">
+    <div class="container text-center">
+        <p class="mb-0">
+            <i class="fas fa-shoe-prints me-2"></i>
+            Shoe Brand Analytics — Data Science Capstone Project
+        </p>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- jQuery (DataTables dependency) -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+let allData    = [];
+let dataTable  = null;
+
+// ============================================
+// LOAD DATA
+// ============================================
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/all-data')
+        .then(res => res.json())
+        .then(response => {
+            allData = response.data;
+
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('mainContent').style.display    = 'block';
+
+            renderTable(allData);
+            updateStats(allData);
+        })
+        .catch(err => {
+            document.getElementById('loadingSpinner').innerHTML =
+                '<p class="text-danger">❌ Error: ' + err + '</p>';
+        });
+});
+
+// ============================================
+// RENDER TABLE
+// ============================================
+function renderTable(data) {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+
+    data.forEach((row, i) => {
+        const stars  = generateStars(row.StarRating || 0);
+        const badge  = row.Category === 'Men'
+            ? '<span class="badge bg-primary">Men</span>'
+            : '<span class="badge bg-pink">Women</span>';
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${i + 1}</td>
+                <td class="fw-semibold">${row.ShoeName || 'N/A'}</td>
+                <td>
+                    <span class="brand-badge brand-${
+                        (row.Brand||'').toLowerCase()
+                    }">
+                        ${row.Brand || 'N/A'}
+                    </span>
+                </td>
+                <td>${badge}</td>
+                <td class="text-success fw-bold">
+                    $${parseFloat(row.Price || 0).toFixed(2)}
+                </td>
+                <td>${row.No_of_Colors || 'N/A'}</td>
+                <td>${stars}</td>
+                <td>
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill"
+                             style="width:${
+                                 ((row.Comfort||0)/10)*100
+                             }%">
+                        </div>
+                        <span>${
+                            parseFloat(row.Comfort||0).toFixed(1)
+                        }</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="progress-bar-custom">
+                        <div class="progress-fill green"
+                             style="width:${
+                                 ((row.Durability||0)/10)*100
+                             }%">
+                        </div>
+                        <span>${
+                            parseFloat(row.Durability||0).toFixed(1)
+                        }</span>
+                    </div>
+                </td>
+                <td>
+                    <code class="style-code">
+                        ${row.StyleCode || 'N/A'}
+                    </code>
+                </td>
+            </tr>
+        `;
+    });
+
+    // DataTables initialize
+    if (dataTable) {
+        dataTable.destroy();
+    }
+    dataTable = $('#shoeTable').DataTable({
+        pageLength  : 15,
+        responsive  : true,
+        dom         : 'lrtip',
+        language    : {
+            search     : '',
+            lengthMenu : 'Show _MENU_ entries',
+            info       : 'Showing _START_ to _END_ of _TOTAL_ shoes'
+        }
+    });
+}
+
+// ============================================
+// UPDATE STATS
+// ============================================
+function updateStats(data) {
+    const total   = data.length;
+    const avgP    = data.reduce((s,r) => s + (r.Price||0), 0) / total || 0;
+    const avgR    = data.reduce((s,r) => s + (r.StarRating||0), 0) / total || 0;
+    const avgC    = data.reduce((s,r) => s + (r.Comfort||0), 0) / total || 0;
+
+    document.getElementById('totalCount').textContent       = total;
+    document.getElementById('filteredAvgPrice').textContent = '$' + avgP.toFixed(2);
+    document.getElementById('filteredAvgRating').textContent= avgR.toFixed(1) + '⭐';
+    document.getElementById('filteredAvgComfort').textContent = avgC.toFixed(1);
+}
+
+// ============================================
+// FILTERS
+// ============================================
+function applyFilters() {
+    const brand    = document.getElementById('brandFilter').value;
+    const category = document.getElementById('categoryFilter').value;
+    const price    = document.getElementById('priceFilter').value;
+
+    let filtered = allData.filter(row => {
+        let ok = true;
+        if (brand    && row.Brand    !== brand)    ok = false;
+        if (category && row.Category !== category) ok = false;
+        if (price) {
+            const [min, max] = price.split('-').map(Number);
+            if (row.Price < min || row.Price > max) ok = false;
+        }
+        return ok;
+    });
+
+    renderTable(filtered);
+    updateStats(filtered);
+}
+
+document.getElementById('brandFilter')
+    .addEventListener('change', applyFilters);
+document.getElementById('categoryFilter')
+    .addEventListener('change', applyFilters);
+document.getElementById('priceFilter')
+    .addEventListener('change', applyFilters);
+
+// ============================================
+// GENERATE STARS
+// ============================================
+function generateStars(rating) {
+    const full  = Math.floor(rating);
+    const half  = rating % 1 >= 0.5 ? 1 : 0;
+    const empty = 5 - full - half;
+    let stars   = '';
+    for (let i = 0; i < full;  i++)
+        stars += '<i class="fas fa-star text-warning"></i>';
+    if (half)
+        stars += '<i class="fas fa-star-half-alt text-warning"></i>';
+    for (let i = 0; i < empty; i++)
+        stars += '<i class="far fa-star text-warning"></i>';
+    return stars;
+}
+</script>
+
+</body>
+</html>

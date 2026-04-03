@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 SHOE-BRAND-CAPSTONE/
 │
 ├── 📁 backend/
@@ -37,3 +38,7 @@ SHOE-BRAND-CAPSTONE/
 │           └── logo.png          ← Brand Logo
 │
 └── README.md                     ← Project Info
+=======
+# CAPSTONE
+Shoe Brand Analytics — Web Scraping, SQL, EDA &amp; ML Predictions
+>>>>>>> 2b646e271be6edf95019a1126c331f17b88f0aff

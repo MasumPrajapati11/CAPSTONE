@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Queries — Shoe Brand Analytics</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-shoe-prints me-2"></i>
+            <span>ShoeBrand</span> Analytics
+        </a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-home me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/dashboard">
+                        <i class="fas fa-chart-bar me-1"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/data">
+                        <i class="fas fa-table me-1"></i>Data
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/sql">
+                        <i class="fas fa-database me-1"></i>SQL
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/predict">
+                        <i class="fas fa-brain me-1"></i>Predict
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ========== PAGE HEADER ========== -->
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-database me-3"></i>SQL Query Explorer</h1>
+        <p>Run 10 Pre-built SQL Queries across 3 Tables</p>
+    </div>
+</div>
+
+<!-- ========== MAIN CONTENT ========== -->
+<div class="main-content">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- ===== LEFT SIDEBAR — Query List ===== -->
+            <div class="col-lg-4">
+                <div class="chart-card sticky-top" style="top:80px;">
+                    <div class="chart-header">
+                        <h5>
+                            <i class="fas fa-list me-2"></i>
+                            Select Query
+                        </h5>
+                    </div>
+                    <div class="chart-body p-0">
+
+                        <!-- Table 1 Queries -->
+                        <div class="query-group">
+                            <div class="query-group-header">
+                                <i class="fas fa-table me-2"></i>
+                                Table 1 Queries
+                            </div>
+                            <div class="query-list">
+                                <div class="query-item active"
+                                     onclick="loadQuery(1)"
+                                     id="q-1">
+                                    <span class="query-num">Q1</span>
+                                    Men's Shoes & Prices
+                                </div>
+                                <div class="query-item"
+                                     onclick="loadQuery(2)"
+                                     id="q-2">
+                                    <span class="query-num">Q2</span>
+                                    Colors per Category
+                                </div>
+                                <div class="query-item"
+                                     onclick="loadQuery(3)"
+                                     id="q-3">
+                                    <span class="query-num">Q3</span>
+                                    Most Expensive Men's Shoe
+                                </div>
+                                <div class="query-item"
+                                     onclick="loadQuery(4)"
+                                     id="q-4">
+                                    <span class="query-num">Q4</span>
+                                    Cheapest Women's Black Shoe
+                                </div>
+                                <div class="query-item"
+                                     onclick="loadQuery(5)"
+                                     id="q-5">
+                                    <span class="query-num">Q5</span>
+                                    Brand-wise Men's Shoes
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Table 2 Queries -->
+                        <div class="query-group">
+                            <div class="query-group-header">
+                                <i class="fas fa-table me-2"></i>
+                                Table 2 Queries
+                            </div>
+                            <div class="query-list">
+                                <div class="query-item"
+                                     onclick="loadQuery(6)"
+                                     id="q-6">
+                                    <span class="query-num">Q6</span>
+                                    Size Count for Styles
+                                </div>
+                                <div class="query-item"
+                                     onclick="loadQuery(7)"
+                                     id="q-7">
+                                    <span class="query-num">Q7</span>
+                                    Styles with Colors
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Table 3 Queries -->
+                        <div class="query-group">
+                            <div class="query-group-header">
+                                <i class="fas fa-table me-2"></i>
+                                Table 3 Queries
+                            </div>
+                            <div class="query-list">
+                                <div class="query-item"
+                                     onclick="loadQuery(8)"
+                                     id="q-8">
+                                    <span class="query-num">Q8</span>
+                                    High Star Ratings (4+)
+                                </div>
+                                <div class="query-item"
+                                     onclick="loadQuery(9)"
+                                     id="q-9">
+                                    <span class="query-num">Q9</span>
+                                    Avg Comfort per Product
+                                </div>
+                                <div class="query-item"
+                                     onclick="loadQuery(10)"
+                                     id="q-10">
+                                    <span class="query-num">Q10</span>
+                                    Durability Above 7
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== RIGHT SIDE — Query Result ===== -->
+            <div class="col-lg-8">
+
+                <!-- SQL Code Box -->
+                <div class="chart-card mb-4">
+                    <div class="chart-header">
+                        <h5>
+                            <i class="fas fa-code me-2"></i>
+                            SQL Query
+                            <span id="queryTitle"
+                                  class="ms-2 text-muted small">
+                            </span>
+                        </h5>
+                    </div>
+                    <div class="chart-body">
+                        <pre id="sqlCode" class="sql-code-block">
+-- Select a query from the left panel
+-- Result will appear below
+                        </pre>
+                    </div>
+                </div>
+
+                <!-- Result Table -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5>
+                            <i class="fas fa-table me-2"></i>
+                            Query Result
+                            <span id="rowCount"
+                                  class="badge bg-primary ms-2">
+                                0 rows
+                            </span>
+                        </h5>
+                    </div>
+                    <div class="chart-body">
+
+                        <!-- Loading -->
+                        <div id="queryLoading"
+                             style="display:none;"
+                             class="text-center py-4">
+                            <div class="spinner-border text-primary"
+                                 role="status">
+                            </div>
+                            <p class="mt-2 text-muted">Running query...</p>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="emptyState" class="text-center py-4">
+                            <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">
+                                Select a query from left panel to see results
+                            </p>
+                        </div>
+
+                        <!-- Result -->
+                        <div id="queryResult"
+                             class="table-responsive"
+                             style="display:none;">
+                            <table class="table table-dark table-hover">
+                                <thead id="resultHead"></thead>
+                                <tbody id="resultBody"></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer py-4">
+    <div class="container text-center">
+        <p class="mb-0">
+            <i class="fas fa-shoe-prints me-2"></i>
+            Shoe Brand Analytics — Data Science Capstone Project
+        </p>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+let activeQuery = 1;
+
+// Page load par Q1 auto load karvo
+document.addEventListener('DOMContentLoaded', () => loadQuery(1));
+
+// ============================================
+// LOAD QUERY
+// ============================================
+function loadQuery(id) {
+    // Active class update
+    document.querySelectorAll('.query-item')
+            .forEach(el => el.classList.remove('active'));
+    document.getElementById('q-' + id)
+            .classList.add('active');
+
+    activeQuery = id;
+
+    // Show loading
+    document.getElementById('emptyState').style.display   = 'none';
+    document.getElementById('queryResult').style.display  = 'none';
+    document.getElementById('queryLoading').style.display = 'block';
+
+    fetch('/api/sql-query', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({ query_id: id })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('queryLoading').style.display = 'none';
+
+        if (data.error) {
+            document.getElementById('sqlCode').textContent =
+                '-- Error: ' + data.error;
+            document.getElementById('emptyState').style.display = 'block';
+            return;
+        }
+
+        // Show SQL code
+        document.getElementById('sqlCode').textContent  = data.sql;
+        document.getElementById('queryTitle').textContent = '— ' + data.title;
+        document.getElementById('rowCount').textContent =
+            data.rows.length + ' rows';
+
+        // Build result table
+        buildResultTable(data.columns, data.rows);
+
+        document.getElementById('queryResult').style.display = 'block';
+    })
+    .catch(err => {
+        document.getElementById('queryLoading').style.display = 'none';
+        document.getElementById('sqlCode').textContent =
+            '-- Network Error: ' + err;
+        document.getElementById('emptyState').style.display = 'block';
+    });
+}
+
+// ============================================
+// BUILD RESULT TABLE
+// ============================================
+function buildResultTable(columns, rows) {
+    // Header
+    const thead = document.getElementById('resultHead');
+    thead.innerHTML = '<tr>' +
+        columns.map(c =>
+            `<th><i class="fas fa-columns me-1"></i>${c}</th>`
+        ).join('') +
+        '</tr>';
+
+    // Body
+    const tbody = document.getElementById('resultBody');
+    tbody.innerHTML = '';
+
+    if (rows.length === 0) {
+        tbody.innerHTML =
+            `<tr><td colspan="${columns.length}"
+                  class="text-center text-muted py-4">
+                No results found
+            </td></tr>`;
+        return;
+    }
+
+    rows.forEach((row, i) => {
+        const cells = columns.map(col => {
+            let val = row[col] ?? 'N/A';
+
+            // Price format
+            if (col.toLowerCase().includes('price')) {
+                val = '<span class="text-success fw-bold">$' +
+                      parseFloat(val).toFixed(2) + '</span>';
+            }
+            // Rating format
+            else if (col.toLowerCase().includes('rating')) {
+                val = '<span class="text-warning">⭐ ' + val + '</span>';
+            }
+            // Category badge
+            else if (col === 'Category') {
+                val = val === 'Men'
+                    ? '<span class="badge bg-primary">Men</span>'
+                    : '<span class="badge bg-pink">Women</span>';
+            }
+
+            return `<td>${val}</td>`;
+        }).join('');
+
+        tbody.innerHTML +=
+            `<tr class="result-row">${cells}</tr>`;
+    });
+}
+</script>
+
+</body>
+</html>
